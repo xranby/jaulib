@@ -755,7 +755,7 @@ namespace jau {
 
             private:
 
-#if defined(__GNUC__) && !defined(__clang__)
+#if defined(__GNUC__) && !defined(__clang__) && !defined(__FTLC__)
                 /**
                  * Utilizing GCC C++ Extension: Pointer to Member Function (PMF) Conversion to function pointer
                  * - Reduces function pointer size, i.e.  PMF 16 (total 24) -> function 8 (total 16)

@@ -299,6 +299,17 @@ set (GCC_FLAGS_WARNING ${CC_FLAGS_WARNING} "-Wshadow" "-Wtype-limits" "-Wsign-co
 # causes issues in jau::get_int8(..): "-Wnull-dereference"
 set (GCC_FLAGS_WARNING_NO_ERROR "-Wno-error=array-bounds" "-Wno-error=null-dereference" "-Wno-multichar")
 
+# FTLC reports itself as GNU, but its -Wall/-Wextra carry lints that GCC does not enable there.
+# With -Werror they would fail the build, so turn off the ones GCC has no equivalent for.
+get_filename_component(JAU_CXX_COMPILER_NAME "${CMAKE_CXX_COMPILER}" NAME_WE)
+if (JAU_CXX_COMPILER_NAME STREQUAL "ftlc")
+    set (USE_FTLC ON)
+    set (GCC_FLAGS_WARNING_NO_ERROR ${GCC_FLAGS_WARNING_NO_ERROR}
+         "-Wno-padding" "-Wno-container-size-empty" "-Wno-unreachable-code"
+         "-Wno-duplicated-branches")
+    message(STATUS "JaulibSetup: FTLC detected, relaxing FTLC-only lints")
+endif()
+
 # too pedantic, but nice to check once in a while
 # set (DISABLED_CC_FLAGS_WARNING "-Wsign-conversion")
 

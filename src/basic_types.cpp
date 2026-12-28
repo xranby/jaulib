@@ -387,6 +387,17 @@ std::cv_status jau::wait_until(std::condition_variable &cv, std::unique_lock<std
     if ( absolute_time <= fraction_tv::zero ) {
         return std::cv_status::no_timeout;
     }
+#if defined(__FTLC__)
+    // FTLC's std::condition_variable is futex-based and has no pthread_cond_t behind it, so wait through
+    // the standard interface. A relative wait keeps us independent of which epoch `absolute_time` is in.
+    {
+        const fraction_timespec before = monotonic ? getMonotonicTime() : getWallClockTime();
+        if ( before < absolute_time ) {
+            const fraction_timespec rel = absolute_time - before;
+            cv.wait_for(lock, std::chrono::nanoseconds(rel.tv_sec * INT64_C(1000000000) + rel.tv_nsec));
+        }
+    }
+#else
     // typedef struct timespec __gthread_time_t;
     struct timespec ts = absolute_time.to_timespec();
 
@@ -396,6 +407,7 @@ std::cv_status jau::wait_until(std::condition_variable &cv, std::unique_lock<std
     } else {
         ::pthread_cond_timedwait(cv.native_handle(), lock.mutex()->native_handle(), &ts);
     }
+#endif
 
     const fraction_timespec now = monotonic ? getMonotonicTime() : getWallClockTime();
     return now < absolute_time ? std::cv_status::no_timeout : std::cv_status::timeout;
