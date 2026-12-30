@@ -1521,8 +1521,27 @@ namespace jau {
         return toHexString((void *)ref.operator->());
     }
 
+    namespace impl {
+        template<class T>
+        constexpr std::string_view signature_of() noexcept { return __PRETTY_FUNCTION__; }
+        /**
+         * An enumeration directly in this namespace: it has a to_string() of its own here.
+         *
+         * To look for one by a constraint of these templates would find the templates again. That is ill-formed,
+         * which clang 21 tells: "satisfaction of constraint ... depends on itself".
+         */
+        template<class T>
+        constexpr bool is_own_enum() noexcept {
+            constexpr std::string_view s = signature_of<T>(), begin = "T = jau::";
+            constexpr size_t at = s.find(begin);
+            return std::is_enum_v<T> && at != std::string_view::npos && s.find("::", at + begin.size()) == std::string_view::npos;
+        }
+        template<class T>
+        concept own_enum = is_own_enum<T>();
+    }
+
     template<class value_type>
-    requires (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
+    requires (!jau::impl::own_enum<value_type>) && (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
              (!std::is_base_of_v<std::string, value_type>) &&
              (!jau::req::string_view_type<value_type>) &&
              (!jau::req::pointer<value_type>) &&
@@ -1536,7 +1555,7 @@ namespace jau {
     }
 
     template<class value_type>
-    requires (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
+    requires (!jau::impl::own_enum<value_type>) && (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
              (!std::is_base_of_v<std::string, value_type>) &&
              (!jau::req::string_view_type<value_type>) &&
              (!jau::req::pointer<value_type>) &&
@@ -1551,7 +1570,7 @@ namespace jau {
     }
 
     template<class value_type>
-    requires (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
+    requires (!jau::impl::own_enum<value_type>) && (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
              (!std::is_base_of_v<std::string, value_type>) &&
              (!jau::req::string_view_type<value_type>) &&
              (!jau::req::pointer<value_type>) &&
@@ -1567,7 +1586,7 @@ namespace jau {
     }
 
     template<class value_type>
-    requires (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
+    requires (!jau::impl::own_enum<value_type>) && (!jau::req::integral<value_type>) && (!jau::req::floating_point<value_type>) &&
              (!std::is_base_of_v<std::string, value_type>) &&
              (!jau::req::string_view_type<value_type>) &&
              (!jau::req::pointer<value_type>) &&
