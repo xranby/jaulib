@@ -13,6 +13,7 @@
 #define JAU_IO_BYTE_STREAM_HPP_
 
 #include <cstdint>
+#include <span>
 #include <string>
 
 #include <jau/basic_types.hpp>
