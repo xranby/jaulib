@@ -286,7 +286,7 @@ std::unique_ptr<dir_item::backed_string_view> dir_item::reduce(std::string_view 
     }
 
     // remove trailing slash if not ending with '/./' or '/../'
-    if( c_slash == path2->view[path2->view.size()-1] &&
+    if( !path2->view.empty() && c_slash == path2->view[path2->view.size()-1] &&
         ( path2->view.size() < 3 || std::string_view::npos == path2->view.find(s_slash_dot_slash, path2->view.size()-3) ) &&
         ( path2->view.size() < 4 || std::string_view::npos == path2->view.find(s_slash_dotdot_slash, path2->view.size()-4) )
       )
@@ -383,7 +383,7 @@ std::unique_ptr<dir_item::backed_string_view> dir_item::reduce(std::string_view 
     }
 
     // remove trailing slash in path2
-    if( c_slash == path2->view[path2->view.size()-1] ) {
+    if( !path2->view.empty() && c_slash == path2->view[path2->view.size()-1] ) {
         path2->view = path2->view.substr(0, path2->view.size()-1);
     }
     if constexpr ( _debug ) {
