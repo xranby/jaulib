@@ -1563,7 +1563,15 @@ class TestFunction01 {
                 }
             } );
             test_function0________type("ylambda.1.1", true,          f_1, f_1);
-            test_function0________type("ylambda.1.2", false,         f_1, f_2);
+            if constexpr ( jau::type_info::limited_lambda_id ) {
+                if( f_1 == f_2 ) {
+                    jau_fprintf(stderr, "INFO: limited_lambda_id: %s:%d\n", __FILE__, __LINE__);
+                } else {
+                    jau_fprintf(stderr, "INFO: limited_lambda_id FIXED: %s:%d\n", __FILE__, __LINE__);
+                }
+            } else {
+                test_function0________type("ylambda.1.2", false,     f_1, f_2);
+            }
         }
 #endif
     }

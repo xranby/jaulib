@@ -112,7 +112,7 @@ namespace jau {
      * source location like lambda functions do.
      * Hence they can't be used to compare code identity, but lambda functions can be used.
      *
-     * ##### Non unique lambda type names without RTTI using `gcc` or non `clang` compiler
+     * ##### Non unique lambda type names using `gcc` or non `clang` compiler
      * Due to the lack of standardized *Compile-Time Type Information (CTTI)*,
      * we rely on the non-standardized macro extensions
      * - [__PRETTY_FUNCTION__](https://gcc.gnu.org/onlinedocs/gcc-14.2.0/gcc/Function-Names.html)
@@ -122,7 +122,7 @@ namespace jau {
      *   - `msvc++` not yet tested, but should work according to their spec
      * - Any other compiler is not supported yet
      *
-     * Due to these restrictions, *not using RTTI on `gcc` or non `clang` compiler* will *erroneously mistake* different lambda
+     * Due to these restrictions, *using `gcc` or a non `clang` compiler* will *erroneously mistake* different lambda
      * *functions defined within one function and using same function prototype `R<A...>`* to be the same.
      *
      * jau::type_info::limited_lambda_id exposes the potential limitation.
@@ -185,10 +185,10 @@ namespace jau {
      * @anchor type_info_limitations
      * #### Limitations
      *
-     * ##### Non unique lambda type names without RTTI using `gcc` or non `clang` compiler
+     * ##### Non unique lambda type names using `gcc` or non `clang` compiler
      *
      * Due to [limitations of jau::make_ctti<R, L, A...>()](@ref ctti_name_lambda_limitations),
-     * *not using RTTI on `gcc` or non `clang` compiler* will *erroneously mistake* different lambda
+     * *using `gcc` or a non `clang` compiler* will *erroneously mistake* different lambda
      * *functions defined within one function and using same function prototype `R<A...>`* to be the same.
      *
      * jau::type_info::limited_lambda_id exposes the potential limitation.
@@ -231,26 +231,21 @@ namespace jau {
              * Static constexpr boolean indicating whether resulting type_info
              * uniqueness is limited for lambda function types.
              *
-             * Always is `false` if rtti_available == `true`,
-             * i.e. lambda function types are always unique using RTTI.
+             * RTTI makes no difference, as jau::type_info only uses the CTTI signature.
              *
-             * May return `true` if:
-             * - no RTTI and using `gcc`
-             * - no RTTI and not using `clang`
+             * Is `true` if:
+             * - using `gcc`
+             * - not using `clang`
              *
              * @see @ref ctti_name_lambda_limitations "CTTI lambda name limitations"
              */
             static constexpr bool limited_lambda_id =
-                #if defined(__cxx_rtti_available__)
+                #if defined(__clang__)
                     false;
+                #elif defined(__GNUC__)
+                    true;
                 #else
-                    #if defined(__clang__)
-                        false;
-                    #elif defined(__GNUC__) && !defined(__clang__)
-                        true;
-                    #else
-                        true; // unknown
-                    #endif
+                    true; // unknown
                 #endif
 
             /** Returns true if given signature is not nullptr and has a string length > 0, otherwise false. */
