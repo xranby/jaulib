@@ -1261,12 +1261,14 @@ static bool _visit(const file_stats& item_stats, const traverse_options topts, c
                 }
             }
             size_t file_idx = 0;
+            bool stopped = false; // by visitor, this_dirfd is closed and popped already
             const consume_dirfd_item cs = [&](int dirfd, dir_item&& item) -> bool {
                 const file_stats element_stats(dirfd, item, true /* dirfd_is_item_dirname */);
                 if( element_stats.is_dir() ) { // an OK dir
                     if( !_visit(element_stats, topts, visitor, dirfds) ) { // recursive
                         ::close(this_dirfd);
                         dirfds.pop_back();
+                        stopped = true;
                         return false;
                     }
                 } else if( !visitor( ( element_stats.is_file() ? traverse_event::file : traverse_event::none ) |
@@ -1275,12 +1277,16 @@ static bool _visit(const file_stats& item_stats, const traverse_options topts, c
                 {
                     ::close(this_dirfd);
                     dirfds.pop_back();
+                    stopped = true;
                     return false;
                 }
                 ++file_idx;
                 return true;
             };
             get_dir_content(this_dirfd, item_stats.path(), cs);
+            if( stopped ) {
+                return false;
+            }
             content_size = file_idx;
         } else {
             const bool stats_prealloc = has_any(topts, traverse_options::size_order | traverse_options::mtime_order);
